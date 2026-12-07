@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<title>NOCELLCOVERAGE.XYZ</title>
+<meta name="claude:search" content="Portfolio site redesign for the art studio NOCELLCOVERAGE. A dark single-page site with a fixed information column on the left (bio, selected work index, press and exhibitions) and projects that open in a panel beside it with text and photographs. Built as a working prototype to replace a Readymag site.">
+<style>
+:root{
+  /* layout: fixed info column 440px, project panel 360px, image stage fills the rest */
+  --bg:#1C1C1C; --ink:#BBBBBB; --ink2:#868481; --hi:#F2F1EE;
+  --rule:#3C3B3A; --imgbg:#292928;
+  --serif:"EB Garamond", Georgia, "Times New Roman", serif;
+  --topbar:37px; --col-info:440px; --col-panel:360px;
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:#3C3B3A transparent}
+*::-webkit-scrollbar{width:5px;height:5px}
+*::-webkit-scrollbar-thumb{background:#3C3B3A;border-radius:3px}
+html{cursor:url("assets/cursor.png") 12 12,auto}
+html{cursor:-webkit-image-set(url("assets/cursor.png") 1x,url("assets/cursor@2x.png") 2x) 12 12,auto}
+html{cursor:image-set(url("assets/cursor.png") 1x,url("assets/cursor@2x.png") 2x) 12 12,auto}
+a,button{cursor:url("assets/cursor-link.png") 12 12,pointer}
+a,button{cursor:-webkit-image-set(url("assets/cursor-link.png") 1x,url("assets/cursor-link@2x.png") 2x) 12 12,pointer}
+a,button{cursor:image-set(url("assets/cursor-link.png") 1x,url("assets/cursor-link@2x.png") 2x) 12 12,pointer}
+#dust{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+*::-webkit-scrollbar-track{background:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:13px;line-height:1.4;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:var(--ink);text-decoration:none}
+a:hover{color:var(--hi)}
+a:focus-visible,button:focus-visible{outline:1px solid var(--ink2);outline-offset:2px}
+img{max-width:100%;display:block}
+hr{border:0;border-top:1px solid var(--rule);margin:12px 0}
+.glyphs{font-size:12px;letter-spacing:.05em;color:var(--ink)}
+.dim{color:var(--ink2)}
+.small{font-size:12px}
+
+/* top bar */
+.topbar{position:fixed;inset:0 0 auto 0;height:var(--topbar);display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;border-bottom:1px solid var(--rule);background:var(--bg);z-index:10}
+.topbar .mark{display:flex;align-items:center;gap:10px}
+.topbar .mark img{height:13px;width:auto}
+
+/* columns */
+.info{position:fixed;top:var(--topbar);left:0;bottom:0;width:var(--col-info);overflow-y:auto;
+  padding:10px 16px 20px;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:12px}
+.label{font-style:italic;color:var(--ink2)}
+.row{display:flex;gap:14px}
+.row .rl{flex:0 0 128px;font-size:12.5px}
+.row .rc{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.links{display:flex;flex-direction:column;gap:3px;font-size:12.5px}
+.credit{font-style:italic;color:var(--ink2);font-size:12.5px;line-height:1.35}
+.index{list-style:none;display:flex;flex-direction:column;gap:0;font-size:12.5px}
+.index a,.index span{display:inline-block;line-height:19px}
+.index .soon{color:var(--ink)}
+.index a.active{color:var(--hi)}
+.press{display:flex;flex-direction:column;gap:2px}
+.press .yr{font-style:italic;font-size:12.5px}
+.press p{font-size:12px;line-height:1.4;color:var(--ink2)}
+.press a{color:var(--ink2);text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--rule)}
+.press a:hover{color:var(--hi)}
+.foot{display:flex;flex-direction:column;gap:0;margin-top:4px}
+.foot span{line-height:19px}
+.foot img{height:16px;width:auto;align-self:flex-start;margin-bottom:4px}
+
+/* project panel */
+.panel{position:fixed;top:var(--topbar);left:var(--col-info);bottom:0;width:var(--col-panel);overflow-y:auto;
+  padding:10px 16px 20px;border-right:1px solid var(--rule);display:none;flex-direction:column;gap:12px;background:var(--bg)}
+body.open .panel{display:flex}
+.panel .head{display:flex;justify-content:space-between;align-items:baseline}
+.panel .close{background:none;border:0;color:var(--ink2);font-family:var(--serif);font-size:14px;cursor:pointer;padding:2px 4px}
+.panel .close:hover{color:var(--hi)}
+.panel h2{font-size:17px;font-weight:500}
+.pyear{font-style:italic;margin-top:-8px}
+.cats{list-style:none;display:flex;flex-direction:column;gap:3px}
+.cats li::before{content:"⋯ "}
+.paras{display:flex;flex-direction:column;gap:10px}
+.paras p{line-height:1.38}
+
+/* image stage */
+.stage{margin-left:var(--col-info);padding:calc(var(--topbar) + 10px) 16px 48px;display:flex;flex-direction:column;gap:20px}
+body.open .stage{margin-left:calc(var(--col-info) + var(--col-panel) + 1px)}
+.stage figure{display:flex;flex-direction:column;gap:6px}
+.stage img{width:100%;background:var(--imgbg)}
+.stage img,.car-track img,.stage video{-webkit-user-drag:none;user-select:none}
+.stage video{width:100%;display:block;background:var(--imgbg)}
+.carousel{position:relative}
+.car-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.car-track::-webkit-scrollbar{display:none}
+.car-track img{flex:0 0 100%;min-width:0;scroll-snap-align:start;object-fit:cover;background:var(--imgbg)}
+.car-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(28,28,28,.55);border:0;color:var(--ink);font-family:var(--serif);font-size:20px;line-height:1;cursor:pointer;padding:8px 12px;z-index:2}
+.car-btn:hover{color:var(--hi)}
+.car-prev{left:8px}
+.car-next{right:8px}
+.car-count{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--ink2);background:rgba(28,28,28,.55);padding:1px 6px}
+.car-light .car-btn{background:none;color:#1C1C1C}
+.car-light .car-btn:hover{color:#000}
+.imgrow{display:flex;gap:20px}
+.imgrow img,.imgrow video{flex:1;min-width:0;width:auto;align-self:flex-start}
+.paras a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--rule)}
+.paras a:hover{color:var(--hi)}
+.paras .lbl{font-style:italic;color:var(--ink2)}
+.cv{max-width:760px;display:flex;flex-direction:column;gap:12px}
+.cvhead{display:flex;justify-content:space-between;align-items:baseline}
+.cvrow{display:flex;gap:14px}
+.cvrow .yr{flex:0 0 60px;font-style:italic;font-size:12.5px}
+.cvrow p{flex:1;min-width:0;font-size:12.5px;line-height:1.5}
+.cv a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--rule)}
+.cv a:hover{color:var(--hi)}
+.cv .close{background:none;border:0;color:var(--ink2);font-family:var(--serif);font-size:14px;cursor:pointer;padding:2px 4px}
+.cv .close:hover{color:var(--hi)}
+.cvflip img{width:420px;max-width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--imgbg);display:block}
+.stage figcaption{font-size:11px;color:var(--ink2);letter-spacing:.04em}
+
+/* phones / narrow */
+@media (max-width:980px){
+  .info{position:static;width:auto;border-right:0;border-bottom:1px solid var(--rule);padding-top:calc(var(--topbar) + 10px)}
+  .panel{position:static;width:auto;border-right:0;border-bottom:1px solid var(--rule)}
+  .stage{margin-left:0;padding-top:10px}
+  body.open .stage{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <span class="mark"><img src="assets/wordmark.svg" alt="NOCELLCOVERAGE®"><span class="glyphs">·✼·❖·✼·</span></span>
+</header>
+
+<aside class="info">
+  <span class="label">Information</span>
+  <hr>
+  <div class="row">
+    <div class="rl links">
+      <a href="mailto:matt@nocellcoverage.xyz">matt@nocellcoverage.xyz</a>
+      <a href="https://instagram.com/nocellcoverage">instagram</a>
+      <a href="https://www.are.na/nocellcoverage">are.na</a>
+      <a href="https://blog.nocellcoverage.xyz">blog</a>
+      <a href="https://x.com/nocellcoverage">x</a>
+    </div>
+    <div class="rc">
+      <p>NOCELLCOVERAGE is an experimental studio creating physical artifacts that hold space for contemplation and shared human experience. Combining physical and digital media, the studio investigates how digital tools can preserve and reinterpret our relationship with the material world. Its projects function as ongoing studies in preservation, perception, and participation.</p>
+      <p class="credit">Mozilla Creative Futures Counterstructures Artist in Residence 2025. Created with love, Matt Faller.</p>
+    </div>
+  </div>
+  <hr>
+  <div class="row">
+    <span class="rl">✼ Selected Work</span>
+    <div class="rc">
+      <ul class="index" id="index">
+        <li><a href="#signature" data-id="signature">⋯ Signature</a></li>
+        <li><a href="#tessera" data-id="tessera">⋯ Tessera</a></li>
+        <li><a href="#screendevotion" data-id="screendevotion">⋯ Screen Devotion</a></li>
+        <li><a href="#memorywell" data-id="memorywell">⋯ Memory Well</a></li>
+        <li><a href="#corpseware" data-id="corpseware">⋯ Corpseware</a></li>
+        <li><a href="#helicalecho" data-id="helicalecho">⋯ Helical Echo</a></li>
+        <li><a href="#cloudviewer" data-id="cloudviewer">⋯ Cloud Viewer</a></li>
+        <li><a href="#seancesoftware" data-id="seancesoftware">⋯ Seance Software</a></li>
+        <li><a href="#emulation" data-id="emulation">⋯ Emulation</a></li>
+        <li><a href="#primarycontext" data-id="primarycontext">⋯ Primary Context</a></li>
+        <li><a href="#digitization" data-id="digitization">⋯ Digitization.Wiki</a></li>
+        <li><a href="https://foundation.app/nocellcoverage">⋯ Foundation.app ↗</a></li>
+      </ul>
+    </div>
+  </div>
+  <hr>
+  <div class="row">
+    <span class="rl">❖ Press &amp; Exhibitions</span>
+    <div class="rc press-wrap">
+      <div class="press"><span class="yr">2025</span><p>Mozilla Creative Futures Counterstructures Residency Exhibition @ Tiat / Tiat Gallery Opening Exhibition / Solar Party Zoltux @ Tiat / Software Seance — Human Tech Week SF / Sample Studios SF Artists Studios Residency / Sacred Objects — Cult Holdings / BYOB Gray Area — Cloud Viewer</p></div>
+      <div class="press"><span class="yr">2024</span><p>JPEG Fiction @ The Oculus, WTC NYC / BitBasel Miami Art Week / Radian Gallery AI Art Exhibit / NFT NYC / Mint Fund Artist Grant / Digital Nostalgia — ACCA ⋯</p></div>
+      <div class="press"><span class="yr">2023</span><p>Between Heaven &amp; Earth — Foundation.app / Cables, Metz — Artpoint / AI Internet Yama Ichi</p></div>
+      <div class="press"><span class="yr">2022</span><p>New Arrivals — Foundation.app / Fred Segal LA, Artcade / Musée de Central Virtual Exhibition / Digitization XC — Artpoint / Miami Peace Project ⋯</p></div>
+      <a class="small" href="#cv">Full CV ↗</a>
+    </div>
+  </div>
+  <hr>
+  <div class="foot">
+    <img src="assets/icons-white.svg" alt="">
+    <span class="small dim">520 Hampshire St, San Francisco, CA 94110</span>
+    <span class="small dim">©2026 — All Rights Reserved</span>
+  </div>
+</aside>
+
+<aside class="panel" id="panel" aria-label="Project details">
+  <div class="head"><span class="label">Project</span><button class="close" id="close" aria-label="Close project">✕</button></div>
+  <hr>
+  <h2 id="p-title"></h2>
+  <span class="pyear" id="p-year"></span>
+  <span class="glyphs">·✼·❖·✼·</span>
+  <ul class="cats" id="p-cats"></ul>
+  <hr>
+  <div class="paras" id="p-paras"></div>
+</aside>
+
+<main class="stage" id="stage"></main>
+
+<template id="cv-content">
+  <div class="cv">
+    <div class="cvhead"><span class="label">Press &amp; Exhibitions — Full CV</span><button class="close" id="cv-close" aria-label="Close CV">✕</button></div>
+    <hr>
+    <div class="cvrow"><span class="yr">2025</span><p>Mozilla Creative Futures Counterstructures Residency Exhibition @Tiat / Tiat Gallery Opening Exhibition @Tiat / Solar Party Zoltux @Tiat / Software Seance - Human Tech Week San Francisco / Trans Atlantic / Sample Studios - SF Artists Studios Residency / Sacred Objects - CULT HOLDINGS / BYOB Gray Area - CLOUD VIEWER - C. BYSUBSET</p></div>
+    <hr>
+    <div class="cvrow"><span class="yr">2024</span><p><a href="https://archiv3.xyz/articles/jpeg-fiction-exhibits-in-nycs-iconic-oculus-wtc">JPEG Fiction @ THE OCULUS, World Trade Center NYC C. Archiv3</a> / BitBaselMiami Art Week / <a href="https://artweek.com/events/united-states/art-exhibition/san-francisco/ai-ai-ai-art-age-generative-engines">Radian Gallery AI ART EXhibit</a> / <a href="https://accomparts.com/article/nocellcoverage-interview/">ACCOMPARTS - Interview</a> / Minimal "Exhibition" C. Ranxdeer / GALLERY.SO - MOSHI.CAM Artist Launch Partner - Beta User / RODEO.CLUB Artist Launch Partner - Beta User / <a href="https://www.themint.fund/artist-roundtables">Mint Fund Artist Roundtable - Artist Grant</a> / <a href="https://foundation.app/gallery/floraculture/exhibition/671">Floraculture "Exhibition" C. Jack Prettyman</a> / NFT NYC ARTIST ROOFTOP VILLA / <a href="https://medium.com/@accomparts/the-digital-nostalgia-auction-by-art-collector-and-curator-brendan-tadler-b1f77dd75b33">Digital Nostalgia C. Brendan Tadler - ACCA</a></p></div>
+    <hr>
+    <div class="cvrow"><span class="yr">2023</span><p><a href="https://foundation.app/gallery/forever-projects/exhibition/20">Between Heaven &amp; Earth C. Foundation.app</a> / Cables = Raccines * Constellations, Metz C. Artpoint / <a href="https://yami-ichi.miami/">AI Internet Yama Ichi C. Fabiola Larios</a></p></div>
+    <hr>
+    <div class="cvrow"><span class="yr">2022</span><p id="cv-2022"><a href="https://spaces.is/loversmagazine/interviews/nocellcoverage">SPACES.IS - Interview</a> / <a href="https://x.com/i/spaces/1ldxllbrlkbxm/peek">New Arrivals * Foundation.app 2022</a> / <a href="https://foundation.app/gallery/replica">Replica "World" C. Foundation.app</a> / Zip Bomb "World" C. Martin Bruc / Fred Siegal LA, Artcade / <a href="https://www.1stdibs.com/the-mint/anna-condo-flower-gang/">1st Dibs "Flower Gang" C. Anna Condo</a> / Musee De Central Virtual Exhibition C. Guile Twardowski / Miami Peace Project C. Black Dove / Digital Cosmic Energy C. Galeriebrigitteschenk / Web3 City Arts / This is Paper Mag / Digitization XC, Vepee, C. Artpoint / Digitization XC, Barriere, C. Artpoint / Internet Gems ILoveCreatives.Com</p></div>
+  </div>
+</template>
+
+<script>
+const PROJECTS = {
+  signature: {
+    title: "Signature",
+    year: "2026",
+    cats: ["Interactive Installation", "Game Boy", "Shared Save File"],
+    paras: [
+      "Signature turns the Game Boy save file into a shared record, allowing each visitor’s input to persist, accumulate, and quietly shape a world that continues after they leave.",
+      "Two Game Boys are connected by a link cable. On the first, visitors create a signature by entering a sequence of directional and button inputs. That sequence is transferred to a second, unplayable Game Boy, which serves as a reliquary for the experience that accumulates over the course of the exhibition.",
+      "Each signature becomes part of a shared save file, where an autonomous player navigates a wireframe world using the recorded inputs of previous visitors. Every new contribution also places a small pylon within the landscape, leaving a permanent marker of the exchange.",
+      "Traditionally, a save file records the progress of a single player. Here, it becomes something collective. The world is gradually shaped by the actions of people who are no longer present. The piece becomes a small model of how shared systems accumulate traces of those who pass through them, allowing each contribution to become part of an ongoing, shared state."
+    ],
+    images: [
+      { src: "assets/s1.webp", ar: "1/1" },
+      { carousel: ["assets/s14.webp", "assets/s15.webp", "assets/s16.webp", "assets/s17.webp", "assets/s19.webp", "assets/s20.webp", "assets/s21.webp", "assets/s22.webp"], ar: "1/1" },
+      { src: "assets/s18.webp" },
+      { src: "assets/s2.webp", ar: "1/1" },
+      { src: "assets/s3.webp" },
+      { src: "assets/s4.gif" },
+      { video: "assets/signature.mp4", poster: "assets/s5.webp" },
+      { src: "assets/s6.webp", ar: "1/1" },
+      { src: "assets/s7.webp", ar: "1/1" },
+      { src: "assets/s8.webp", ar: "901/607" },
+      { src: "assets/s9.webp", ar: "901/617" },
+      { src: "assets/s10.webp", ar: "1/1" },
+      { src: "assets/s11.gif" },
+      { src: "assets/s12.webp", ar: "1/1" },
+      { src: "assets/s13.gif" },
+      { src: "assets/s15.webp" },
+      { src: "assets/s16.webp" },
+      { src: "assets/s17.webp" },
+      { src: "assets/s19.webp", ar: "1/1" },
+      { src: "assets/s20.webp", ar: "1740/1925" },
+      { src: "assets/s21.webp", ar: "1/1" },
+      { src: "assets/s22.webp", ar: "1/1" }
+    ]
+  },
+  tessera: {
+    title: "Tessera",
+    year: "2026",
+    cats: ["Wearable Object", "microSD Card", "Open Source"],
+    paras: [
+      "Tessera is an open source wearable pendant designed to hold a microSD card. Inspired by the traditional locket, which was created to carry personal objects close to the body, the piece treats data as something similar.",
+      "Its contents can be kept private, exchanged with someone else, or passed on, making the pendant a vessel for both personal memory and shared histories.",
+      "The pendant can be reproduced, modified, and shared. Tessera responds to a digital culture in which much of our personal information is stored within systems that we can access but don’t fully control. It asks what data ownership might look like if data became physical again — something we could carry, keep, and exchange by hand.",
+      "The name refers to the ancient Roman tessera, a small physical token used for identification and exchange between people. Tessera extends this idea into a framework for a file network with no infrastructure but the people wearing them."
+    ],
+    credit: "Originally created for a live performance piece in San Francisco by Halim Medi.",
+    images: [
+      { src: "assets/t1.webp", ar: "1/1" },
+      { carousel: ["assets/tcar1.webp", "assets/tcar2.webp", "assets/tcar3.webp", "assets/tcar4.webp", "assets/tcar5.webp", "assets/tcar6.webp"], ar: "3/2" },
+      { src: "assets/t2.webp", ar: "901/507" },
+      { src: "assets/t3.webp", ar: "1/1" },
+      { src: "assets/t4.webp", ar: "901/507" },
+      { src: "assets/t5.webp", ar: "901/507" },
+      { src: "assets/t6.webp", ar: "1/1" },
+      { src: "assets/t7.webp", ar: "1/1" },
+      { src: "assets/t8.webp", ar: "1/1" },
+      { src: "assets/t9.webp", ar: "901/507" },
+      { src: "assets/t10.webp", ar: "901/507" },
+      { src: "assets/t11.webp", ar: "901/507" }
+    ]
+  },
+  memorywell: {
+    title: "Memory Well",
+    year: "2025",
+    cats: ["Interactive Installation", "AI", "Collective Memory"],
+    paras: [
+      "Memory Well is an interactive, AI-driven shrine to memory. Visitors submit personal memories as digital offerings and receive short rendered visions in return. Over time, their submissions form a collective memory, both visual and written, co-authored by visitors and the machine.",
+      "The system listens like a mystic, interpreting each submission and returning a short, cosmic vision in response. Visitors might come to augment a positive memory or transmute a difficult one. Each offering is archived and folded back into the work, gradually forming the well’s collective memory and creating a shared record of experience held between person and system.",
+      "The same mobile site that gathers submissions also hosts a written “collective memory” from the well’s perspective, using the visitors’ entries. By composing these stories into a single ongoing memory, the system turns them into a co-authored voice that belongs to both the visitor and the machine, framing remembering as something done in relation rather than alone."
+    ],
+    credit: "This piece was created for the Mozilla Futures Counterstructures Residency and hosted by TIAT.",
+    images: [
+      { src: "assets/m1.gif" },
+      { src: "assets/m2.webp", ar: "901/507" },
+      { src: "assets/m3.webp", ar: "1/1" },
+      { src: "assets/m4.webp", ar: "901/507" },
+      { src: "assets/m5.webp", ar: "1/1" },
+      { src: "assets/m6.webp", ar: "1/1" },
+      { src: "assets/m7.webp", ar: "1/1" },
+      { video: "assets/memorywell.mp4", poster: "assets/mwposter.jpg" },
+      { src: "assets/m8.webp", ar: "1/1" },
+      { src: "assets/m9.webp", ar: "16/9" },
+      { src: "assets/m10.webp", ar: "901/600" },
+      { src: "assets/m11.webp", ar: "901/507" },
+      { src: "assets/m12.webp", ar: "901/507" },
+      { src: "assets/m13.webp", ar: "901/507" },
+      { src: "assets/m14.webp", ar: "901/507" },
+      { carousel: ["assets/mwcar1.webp", "assets/mwcar2.webp", "assets/mwcar3.webp", "assets/mwcar4.webp", "assets/mwcar5.webp", "assets/mwcar6.webp", "assets/mwcar7.webp", "assets/mwcar8.webp", "assets/mwcar9.webp", "assets/mwcar10.webp", "assets/mwcar11.webp", "assets/mwcar12.webp", "assets/mwcar13.webp", "assets/mwcar14.webp", "assets/mwcar15.webp", "assets/mwcar16.webp", "assets/mwcar17.webp", "assets/mwcar18.webp", "assets/mwcar19.webp", "assets/mwcar20.webp", "assets/mwcar21.webp", "assets/mwcar22.webp", "assets/mwcar23.webp", "assets/mwcar24.webp", "assets/mwcar25.webp", "assets/mwcar26.webp", "assets/mwcar27.webp"], ar: "650/488" }
+    ]
+  },
+  corpseware: {
+    title: "Corpseware",
+    year: "2025",
+    cats: ["Shrine", "CD-ROM", "Bulb & Bloom Cycle"],
+    paras: [
+      "Corpseware is a minimal, disc based software ritual housed in a tablet form vernacular shrine inspired by the bloom mechanic of the Corpse Flower.",
+      "The shrine holds the software like a reliquary and displays its countdown. The software cycles between two states, Bulb and Bloom, on a seven year timer that mirrors the corpse flower’s dormancy. The bloom creates a framework for ceremony. A potential moment to experience, share with others, and return to.",
+      "The disc runs offline and blooms can synchronize across distance wherever the discs exist. Visitors to the shrine can burn their own disc and take the ritual home. As copies spread, the ritual becomes participant led creating a simple network of small synchronized ceremonies."
+    ],
+    images: [
+      { src: "assets/c1.gif" },
+      { src: "assets/c2.gif" },
+      { src: "assets/c3.gif" },
+      { src: "assets/c4.webp" },
+      { src: "assets/c5.webp" },
+      { src: "assets/c6.webp", ar: "1/1" },
+      { src: "assets/c7.webp", ar: "901/507" },
+      { src: "assets/c8.webp", ar: "1022/575" },
+      { src: "assets/c9.webp", ar: "901/507" }
+    ]
+  },
+  screendevotion: {
+    title: "Screen Devotion",
+    year: "2026",
+    cats: ["Video Installation", "LED Monitors", "Offline Language Model"],
+    paras: [
+      "Screen Devotion physically reimagines the form of the cross through a video installation of seven LED monitors, exploring the transfer of our cultural worship from the divine to the digital.",
+      "The screen has inherited the role of the traditional altar. The piece makes this inheritance visible, placing the contemporary shrine inside one of the oldest ones.",
+      "The cross contains a small offline language model that continuously generates short prayers. Rather than serving as a source of truth, the model functions as a contemporary oracle, reflecting a growing tendency to seek guidance, meaning, and reassurance from computational systems once reserved for religious practice.",
+      "These prayers are converted to Morse code and translated into pulses of light displayed throughout the installation.",
+      { t: "Showcased at tiat's “if then, amen” Exhibition.", cls: "credit" }
+    ],
+    images: [
+      { src: "assets/sd1.webp", ar: "1/1" },
+      { src: "assets/sd2.webp", ar: "901/600" },
+      { src: "assets/sd3.webp", ar: "1/1" },
+      { src: "assets/sd4.webp", ar: "900/600" },
+      { src: "assets/sd5.webp", ar: "1/1" },
+      { src: "assets/sd6.webp", ar: "900/600" },
+      { src: "assets/sd7.webp", ar: "900/600" },
+      { src: "assets/sd8.webp", ar: "900/600" },
+      { src: "assets/sd9.webp", ar: "1/1" },
+      { src: "assets/sd10.webp", ar: "1240/1858" }
+    ]
+  },
+  helicalecho: {
+    title: "Helical Echo",
+    year: "2025",
+    cats: ["Sculptural Totem", "Pepper's Ghost", "CultHoldings Commission"],
+    paras: [
+      "The Helical Echo is a sculptural totem created for CultHoldings, embodying the fluid and evolving nature of doctrine. The piece is engraved with the following passage:",
+      { t: "“Looping sequence of abstract forms, inspired by the structure of DNA. Segments shift and rearrange over time, echoing the foundational seed of Cult Holdings and the idea of doctrine as fluid, open to flexibility, belief, and change. In this piece, Cult Holdings' philosophy becomes a living manuscript, its meaning gently reshaped with every iteration, inviting reflection on the endless potential for reinvention. Rendered through a Pepper's Ghost illusion, the abstracted helix appears suspended as a holographic presence, transforming intangible truths into a visible, tangible form.”", cls: "credit" },
+      "The totem is not only a reflection of CultHoldings' dynamic philosophy but also a modular, evolving object. Like the abstracted DNA forms it displays, the sculpture itself is designed to evolve. The visual sequences can be easily upgraded and reshaped, allowing new abstractions to emerge and grow over time. Additionally, the internal computer and screen components are easily exchangeable, inviting perpetual reinvention and transformation."
+    ],
+    images: [
+      { carousel: ["assets/hecar1.webp", "assets/hecar2.webp", "assets/hecar3.webp", "assets/hecar4.webp", "assets/hecar5.webp", "assets/hecar6.webp", "assets/hecar7.webp"], ar: "1/1" },
+      { src: "assets/he1.webp", ar: "1/1" },
+      { src: "assets/he2.webp", ar: "900/506" },
+      { src: "assets/he3.webp", ar: "900/506" },
+      { src: "assets/he4.webp", ar: "900/506" },
+      { src: "assets/he5.webp", ar: "900/506" },
+      { src: "assets/he6.webp", ar: "900/506" },
+      { src: "assets/he7.webp", ar: "900/506" },
+      { src: "assets/he8.webp", ar: "1202/803" }
+    ]
+  },
+  cloudviewer: {
+    title: "Cloud Viewer",
+    year: "2025",
+    cats: ["Software", "Game Boy", "Projection"],
+    paras: [
+      "Ambient cloud-viewing software for Game Boy, expanded through large-scale projection.",
+      "Built specifically for the original Game Boy, Cloud Viewer invites presence over progress. There are no goals, no enemies, just looping cloudscapes. It's a contemplative interface designed as a gentle reminder: meaning can often be discovered in moments of pause.",
+      { t: "The piece was shown at BySubset's BYOB pop up at Gray Area.", cls: "credit" }
+    ],
+    images: [
+      { carousel: ["assets/cvcarA1.webp", "assets/cvcarA2.webp", "assets/cvcarA3.webp", "assets/cvcarA4.webp", "assets/cvcarA5.webp", "assets/cvcarA6.webp"], ar: "1/1" },
+      { src: "assets/cw1.webp", ar: "1/1" },
+      { row: [{ src: "assets/cw2.webp", px: true }, { src: "assets/cw3.webp", px: true }] },
+      { row: [{ src: "assets/cw4.webp", px: true }, { src: "assets/cw5.webp", px: true }] },
+      { row: [{ src: "assets/cw6.webp", px: true }, { src: "assets/cw7.webp", px: true }] },
+      { src: "assets/cw8.webp", ar: "901/1222" },
+      { src: "assets/cw9.webp", ar: "901/2021" },
+      { src: "assets/cw10.webp", ar: "1212/731" },
+      { src: "assets/cw11.webp", ar: "1211/803" },
+      { src: "assets/cw12.webp", ar: "1220/773" },
+      { src: "assets/cw13.webp", ar: "1211/786" },
+      { carousel: ["assets/cvcarB1.webp", "assets/cvcarB2.webp", "assets/cvcarB3.webp", "assets/cvcarB4.webp", "assets/cvcarB5.webp"], ar: "1600/1000" }
+    ]
+  },
+  seancesoftware: {
+    title: "Seance Software",
+    year: "2025",
+    cats: ["Video Installation", "CRT Monitors", "Ritual Circle"],
+    paras: [
+      "A video installation composed of CRT monitors arranged in a sacred circle. Each screen loops a short, abstract visual that references breath, light, and energy.",
+      "The name Seance Software points to the relationship between people and machines: the installation operates as hardware, holding space for ritual, rhythm, and repetition.",
+      "The viewer becomes the software bringing meaning, attention, and interpretation to a system designed for reflection rather than output.",
+      { t: "The piece was displayed at the Human Tech Week Summit in San Francisco.", cls: "credit" }
+    ],
+    images: [
+      { src: "assets/ss1.webp", ar: "1/1" },
+      { src: "assets/ss2.webp", ar: "1/1" },
+      { src: "assets/ss3.webp", ar: "1/1" },
+      { src: "assets/ss4.webp", ar: "1/1" },
+      { src: "assets/ss5.webp", ar: "1/1" },
+      { src: "assets/ss6.webp", ar: "1/1" },
+      { src: "assets/ss7.webp", ar: "1/1" },
+      { row: [{ src: "assets/ss8.webp", ar: "437/428" }, { src: "assets/ss9.webp", ar: "800/1067" }] }
+    ]
+  },
+  emulation: {
+    title: "Emulation",
+    year: "2024",
+    cats: ["Animation Study", "DALL-E 2", "Computer Vision"],
+    paras: [
+      "An ongoing study of insect movement, computer vision, and human input. Bridging the gap between digital creation and natural observation.",
+      { html: "The first piece in the collection was created for Foundation.app's <a href=\"https://foundation.app/gallery/forever-projects/exhibition/20\">Forever Projects</a> exhibition. You can listen to a conversation about the exhibition and artwork <a href=\"https://x.com/i/spaces/1YqGoAlXjRQxv\">here</a>." },
+      "“Emulation” is a project combining art, technology, and biology, focused on the detailed exploration of insect movements, the application of computer vision technology, and the integration of human creative input.",
+      "Each still image is generated using Dall-E 2, curated, and hand stiched together into an animation sequence.",
+      "The core ambition of the project is to digitally reconstruct the image of various insects as perceived by a computer, frame by frame, in an effort to animate and give life to static visions.",
+      "This reverse engineering from digital to natural explores the perspectives of both artificial and organic life, striving to infuse digital renders with a lifelike essence, bridging the gap between digital creation and natural observation.",
+      "Furthermore, “Emulation” pays tribute to the historical work of Eadweard Muybridge, a 19th-century pioneer in motion study. Muybridge's techniques of capturing sequential still images to illustrate motion laid the groundwork for motion pictures and greatly influenced the scientific and artistic understanding of movement. “Emulation” echoes this same practice but uses modern AI technology, honoring the original method of animation and extending these motion explorations into an age of AI, blending historical insights with contemporary advancements.",
+      "These studies showcase the harmonious integration of AI, artistic coordination, and biological inspiration."
+    ],
+    images: [
+      { carousel: ["assets/emcar1.webp", "assets/emcar2.webp", "assets/emcar3.webp", "assets/emcar4.webp", "assets/emcar5.webp", "assets/emcar6.webp", "assets/emcar7.webp", "assets/emcar8.webp", "assets/emcar9.webp", "assets/emcar10.webp"], ar: "1/1", light: true },
+      { src: "assets/em1.webp", ar: "901/506" },
+      { row: [{ src: "assets/em2.webp" }, { src: "assets/em3.webp" }] },
+      { row: [{ src: "assets/em4.webp" }, { src: "assets/em5.webp" }, { src: "assets/em6.webp" }] },
+      { row: [{ src: "assets/em7.webp" }, { src: "assets/em8.webp" }, { src: "assets/em9.webp" }] },
+      { src: "assets/em10.webp", ar: "1427/1271" },
+      { src: "assets/em11.webp", ar: "901/829" },
+      { src: "assets/em12.webp", ar: "16/9" }
+    ]
+  },
+  primarycontext: {
+    title: "Primary Context",
+    year: "2023",
+    cats: ["Cinemagraphs", "On-Chain", "Resin Sculpture"],
+    paras: [
+      { t: "Material Exploration & Digital Translation", cls: "lbl" },
+      "“Primary Context” encourages a shift in personal perspective by exploring the intrinsic properties of natural materials and their translation into digital imagery.",
+      "The collection consists of 100 cinemagraphs incorporating elements of technology, material study, and collaborative interaction. Utilizing tools such as an Open AI's Dall E and an Arduino computer, the project unveils the inner compositions of these geological specimens, ranging from literal depictions to abstract or metaphysical interpretations. This exploration challenges traditional perceptions of materiality and invites viewers to contemplate the physical, meta-physical, and virtual intersection.",
+      { t: "On-chain Cryptographic Engagement", cls: "lbl" },
+      "In archaeology, 'Primary Context' refers to the original, undisturbed position of an artifact, feature, or site since its initial placement. 'Primary Context' was introduced as an early release project on the Foundation app, making use of the 'Drop' mechanic. This concept mirrors the dynamics of the project's 'Drop' product feature, where each participant unveils their unique piece in real time, experiencing its visual data firsthand. Each piece in the series possesses unique characteristics, establishing a classification system directly on-chain. This aspect was also a new product feature to the Foundation platform.",
+      "In addition to the traditional NFT aspect of the project within the collection are “keys and hidden ciphers,” inviting collectors of the work to collaborate and decode a concealed phrase. This interactive aspect transformed the project into a collaborative endeavor, where collectors became active contributors to the project and the process. Solving the puzzle unlocked an additional artwork, enhancing the experience and promoting collaboration and collective discovery. The use of on-chain mechanics and the participatory dimension showcase the potential of digital technologies in art, continuing to shift the paradigm from passive observation to active engagement.",
+      { t: "Physical Sculpture", cls: "lbl" },
+      "In the event of a sold-out collection, a physical sculpture was unlocked, air gapping the physical piece with the digital collection.",
+      "Cast in resin and housing the 128x128 screen used in the photographs, the sculpture transcends its tangible boundaries by seamlessly integrating physical and digital elements. The screen displays the AI-generated interpretation of the specimen's interior, blurring the lines between reality and virtuality.",
+      { t: "Intention", cls: "lbl" },
+      "All in all, “Primary Context” is a reflection on the evolving relationship between art, technology, nature, and society. By leveraging digital tools to explore natural materials, the project invites us to reconsider our perceptions of reality and the potential for technology to reveal new layers of our world.",
+      "As we continue to navigate the ever-expanding spaces of new technology and creativity, this project aims to challenge conventional notions of physical expression and invites viewers to reconsider their perceptions of the natural world in the digital age.",
+      { html: "<a href=\"https://foundation.app/mint/eth/0xfAbDF6278822AEE798Bfca79462ADaE7836d3480\">View Collection ↗</a>" }
+    ],
+    images: [
+      { carousel: ["assets/pccar1.webp", "assets/pccar2.webp", "assets/pccar3.webp"], ar: "1/1" },
+      { src: "assets/pc1.webp", ar: "16/9" },
+      { row: [{ src: "assets/pc2.webp" }, { src: "assets/pc3.webp" }] },
+      { src: "assets/pc4.webp", ar: "1/1" },
+      { src: "assets/pc5.webp", ar: "1/1" },
+      { src: "assets/pc6.webp", ar: "1/1" },
+      { src: "assets/pc7.webp", ar: "1/1" },
+      { src: "assets/pc8.webp", ar: "1/1" },
+      { src: "assets/pc9.webp", ar: "945/893" },
+      { src: "assets/pc10.webp", ar: "901/501" },
+      { src: "assets/pc11.webp", ar: "1302/1298" },
+      { src: "assets/pc12.webp", ar: "320/569" },
+      { src: "assets/pc13.webp", ar: "862/858" },
+      { src: "assets/pc14.webp", ar: "1536/848" },
+      { src: "assets/pc15.webp", ar: "630/526" },
+      { row: [{ src: "assets/pc16.webp", ar: "475/524" }, { src: "assets/pc17.webp", ar: "366/501" }] },
+      { src: "assets/pc18.webp", ar: "791/526" }
+    ]
+  },
+  digitization: {
+    title: "Digitization.Wiki",
+    year: "2022",
+    cats: ["Archive", "On-Chain", "Natural Specimens"],
+    paras: [
+      "Digitization is an ongoing archive of non-digital, analog materials funded by web3 technology & stored on-chain.",
+      { t: "The project was created in collaboration w. Devin Jacoveillo & site development by Brandon Chang.", cls: "credit" },
+      "The project seeks to create new passageways that unify education and aesthetics, blending nature and technology in a meaningful way. By preserving 100 real flora and fauna species from around the world, Digitization.Wiki aims to raise awareness about our relationship with the internet, the planet, and its inhabitants.",
+      "Each entry is carefully crafted using real natural specimens, including plants and insects, and provides detailed information about the specimen's origin, family, and history, as well as minting details, marketplace links, and the current collector.",
+      "The process begins with sourcing the specimens, with flowers handpicked or obtained from local nurseries, while insects are sourced from different insect houses across the world. Specimens are then mounted and photographed using a rotating dolly, each piece is filmed to bring depth and life to the composition.",
+      "The project demonstrates a meaningful application of blockchain technology, and hopes to spark conversations about the environmental impact of technology, the aesthetic and conceptual possibilities of merging technology with the natural world, and how design can help frame our relationship with these emerging intersections.",
+      { html: "<a href=\"https://digitization.wiki/\">View Site ↗</a> &nbsp;/&nbsp; <a href=\"https://foundation.app/collection/digitization\">View Collection ↗</a>" }
+    ],
+    images: [
+      { carousel: ["assets/dgcar1.webp", "assets/dgcar2.webp", "assets/dgcar3.webp", "assets/dgcar4.webp", "assets/dgcar5.webp", "assets/dgcar6.webp", "assets/dgcar7.webp", "assets/dgcar8.webp", "assets/dgcar9.webp", "assets/dgcar10.webp"], ar: "1/1" },
+      { src: "assets/dg1.webp", ar: "901/507" },
+      { src: "assets/dg2.webp", ar: "901/507" },
+      { src: "assets/dg3.webp", ar: "901/506" },
+      { src: "assets/dg4.webp", ar: "901/507" },
+      { src: "assets/dg5.webp", ar: "1/1" },
+      { src: "assets/dg6.webp", ar: "16/9" },
+      { src: "assets/dg7.webp", ar: "1211/682" },
+      { row: [{ src: "assets/dg8.webp", ar: "1/1" }, { src: "assets/dg9.webp", ar: "1/1" }] },
+      { src: "assets/dg10.webp", ar: "1399/6807" },
+      { src: "assets/dg11.webp", ar: "901/674" },
+      { row: [{ src: "assets/dg12.webp", ar: "403/518" }, { src: "assets/dg13.webp", ar: "320/354" }] }
+    ]
+  }
+};
+
+const stage = document.getElementById("stage");
+const CV_ANIMATED = new Set([1, 5, 9, 13, 14]); // animated webp — dwell long enough to play
+const CVFLIP = Array.from({ length: 14 }, (_, i) => ({ s: "assets/cv" + (i + 1) + ".webp", d: CV_ANIMATED.has(i + 1) ? 2200 : 450 }));
+let cvTimer = null;
+
+function render(id) {
+  if (cvTimer) { clearTimeout(cvTimer); cvTimer = null; }
+  for (const el of [...stage.children]) el.remove();
+  if (id === "cv") {
+    document.body.classList.remove("open");
+    for (const a of document.querySelectorAll(".index a")) a.classList.remove("active");
+    const t = document.getElementById("cv-content");
+    stage.appendChild(t.content.cloneNode(true));
+    const flip = stage.querySelector("#cvflip-img");
+    if (flip) {
+      for (const it of CVFLIP) { const pre = new Image(); pre.src = it.s; }
+      let fi = 0;
+      const step = () => {
+        fi = (fi + 1) % CVFLIP.length;
+        flip.src = CVFLIP[fi].s;
+        cvTimer = setTimeout(step, CVFLIP[fi].d);
+      };
+      cvTimer = setTimeout(step, CVFLIP[0].d);
+    }
+    window.scrollTo(0, 0);
+    return;
+  }
+  const p = PROJECTS[id];
+  if (!p) {
+    document.body.classList.remove("open");
+    for (const a of document.querySelectorAll(".index a")) a.classList.remove("active");
+    return;
+  }
+  document.body.classList.add("open");
+  document.getElementById("p-title").textContent = p.title;
+  document.getElementById("p-year").textContent = p.year || "";
+  const cats = document.getElementById("p-cats");
+  cats.innerHTML = "";
+  for (const c of p.cats) { const li = document.createElement("li"); li.textContent = c; cats.appendChild(li); }
+  const paras = document.getElementById("p-paras");
+  paras.innerHTML = "";
+  for (const t of p.paras) {
+    const el = document.createElement("p");
+    if (typeof t === "string") el.textContent = t;
+    else { if (t.html) el.innerHTML = t.html; else el.textContent = t.t; if (t.cls) el.className = t.cls; }
+    paras.appendChild(el);
+  }
+  if (p.credit) { const el = document.createElement("p"); el.className = "credit"; el.textContent = p.credit; paras.appendChild(el); }
+  function makeCarousel(im) {
+    const wrap = document.createElement("div"); wrap.className = "carousel" + (im.light ? " car-light" : "");
+    const track = document.createElement("div"); track.className = "car-track";
+    for (const s of im.carousel) {
+      const img = document.createElement("img");
+      img.src = s; img.loading = "lazy"; img.alt = p.title; img.draggable = false;
+      if (im.ar) img.style.aspectRatio = im.ar;
+      track.appendChild(img);
+    }
+    wrap.appendChild(track);
+    const count = document.createElement("span"); count.className = "car-count";
+    const upd = () => { const i = Math.max(0, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))); count.textContent = (Math.min(i, im.carousel.length - 1) + 1) + " / " + im.carousel.length; };
+    const prev = document.createElement("button"); prev.className = "car-btn car-prev"; prev.textContent = "‹"; prev.setAttribute("aria-label", "Previous");
+    const nxt = document.createElement("button"); nxt.className = "car-btn car-next"; nxt.textContent = "›"; nxt.setAttribute("aria-label", "Next");
+    const go = (d) => { track.scrollTo({ left: track.scrollLeft + d * track.clientWidth, behavior: "smooth" }); };
+    prev.addEventListener("click", () => go(-1));
+    nxt.addEventListener("click", () => go(1));
+    track.addEventListener("scroll", () => requestAnimationFrame(upd));
+    wrap.appendChild(prev); wrap.appendChild(nxt); if (!im.light) wrap.appendChild(count);
+    setTimeout(upd, 60);
+    return wrap;
+  }
+  function mediaEl(im) {
+    if (im.video) {
+      const v = document.createElement("video");
+      v.src = im.video; if (im.poster) v.poster = im.poster;
+      v.loop = true; v.muted = true; v.autoplay = true; v.playsInline = true; v.preload = "auto";
+      if (v.play) v.play().catch(() => {});
+      return v;
+    }
+    const img = document.createElement("img");
+    img.src = im.src; img.loading = "lazy"; img.alt = p.title; img.draggable = false;
+    if (im.ar) { img.style.aspectRatio = im.ar; img.style.objectFit = "cover"; }
+    if (im.px) img.style.imageRendering = "pixelated";
+    if (im.half) { img.style.width = "50%"; img.style.flex = "none"; }
+    return img;
+  }
+  function evenRow(r, items) {
+    const els = [...r.children];
+    const ratio = (el, i) => {
+      const it = items[i];
+      if (it && it.ar) { const q = it.ar.split("/"); return (+q[0]) / (+q[1]); }
+      return (el.naturalWidth && el.naturalHeight) ? el.naturalWidth / el.naturalHeight : 0;
+    };
+    const apply = () => {
+      const rs = els.map(ratio);
+      if (rs.some(x => !x)) return;
+      const common = String(Math.max(...rs));
+      els.forEach(el => { el.style.aspectRatio = common; el.style.objectFit = "cover"; });
+    };
+    els.forEach(el => { if (el.tagName === "IMG" && !el.complete) el.addEventListener("load", apply, { once: true }); });
+    apply();
+  }
+  for (const im of p.images) {
+    const f = document.createElement("figure");
+    if (im.carousel) {
+      f.appendChild(makeCarousel(im));
+    } else if (im.row) {
+      const r = document.createElement("div"); r.className = "imgrow";
+      for (const s of im.row) r.appendChild(mediaEl(s));
+      evenRow(r, im.row);
+      f.appendChild(r);
+    } else {
+      f.appendChild(mediaEl(im));
+    }
+    stage.appendChild(f);
+  }
+  for (const a of document.querySelectorAll(".index a[data-id]")) {
+    a.classList.toggle("active", a.dataset.id === id);
+  }
+  document.getElementById("panel").scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("hashchange", () => render(location.hash.slice(1)));
+stage.addEventListener("click", (e) => {
+  if (e.target && e.target.id === "cv-close") {
+    if (location.hash) location.hash = "";
+    render("");
+  }
+});
+document.getElementById("close").addEventListener("click", () => {
+  if (location.hash) location.hash = "";
+  render("");
+});
+render(location.hash.slice(1));
+
+// cursor dust — small slivers that fall from the cursor and fade
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!matchMedia("(pointer: fine)").matches) return;
+  const cv = document.createElement("canvas");
+  cv.id = "dust";
+  document.body.appendChild(cv);
+  const cx = cv.getContext("2d");
+  let W, H, dpr;
+  const size = () => {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  size();
+  addEventListener("resize", size);
+  const ps = [];
+  let lx = null, ly = null, acc = 0, raf = 0, last = 0;
+  const spawn = (x, y) => {
+    if (ps.length > 70) return;
+    const star = Math.random() < 0.25;
+    ps.push({
+      x: x + (Math.random() - 0.5) * 7,
+      y: y + (Math.random() - 0.5) * 5 + 4,
+      vx: (Math.random() - 0.5) * 10,
+      vy: 5 + Math.random() * 14,
+      g: 45 + Math.random() * 55,
+      s: star ? 2.2 + Math.random() * 1.6 : 0.6 + Math.random() * 0.9,
+      star,
+      life: 0,
+      ttl: 0.7 + Math.random() * 0.9,
+      c: Math.random() < 0.3 ? "242,241,238" : "187,187,187"
+    });
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  };
+  addEventListener("mousemove", (e) => {
+    if (lx !== null) {
+      acc += Math.hypot(e.clientX - lx, e.clientY - ly);
+      while (acc > 26) { acc -= 26; spawn(e.clientX, e.clientY); }
+    }
+    lx = e.clientX; ly = e.clientY;
+  }, { passive: true });
+  function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    cx.clearRect(0, 0, W, H);
+    for (let i = ps.length - 1; i >= 0; i--) {
+      const p = ps[i];
+      p.life += dt;
+      if (p.life >= p.ttl) { ps.splice(i, 1); continue; }
+      p.vy += p.g * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      const a = (1 - p.life / p.ttl) * 0.8;
+      cx.fillStyle = "rgba(" + p.c + "," + a.toFixed(3) + ")";
+      if (p.star) {
+        const s = p.s;
+        cx.beginPath();
+        for (let j = 0; j < 16; j++) {
+          const ang = (Math.PI / 8) * j - Math.PI / 2;
+          const r = (j % 2 === 0) ? s : s * 0.38;
+          const px = p.x + r * Math.cos(ang), py = p.y + r * Math.sin(ang);
+          if (j === 0) cx.moveTo(px, py); else cx.lineTo(px, py);
+        }
+        cx.closePath();
+        cx.fill();
+      } else {
+        cx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
+      }
+    }
+    if (ps.length) { raf = requestAnimationFrame(tick); }
+    else { cx.clearRect(0, 0, W, H); raf = 0; }
+  }
+})();
+</script>
+</body>
+</html>
