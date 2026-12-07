@@ -162,7 +162,7 @@ body.open .stage{margin-left:calc(var(--col-info) + var(--col-panel) + 1px)}
         <li><a href="#emulation" data-id="emulation">⋯ Emulation</a></li>
         <li><a href="#primarycontext" data-id="primarycontext">⋯ Primary Context</a></li>
         <li><a href="#digitization" data-id="digitization">⋯ Digitization.Wiki</a></li>
-        <li><a href="https://foundation.app/nocellcoverage">⋯ Foundation.app ↗</a></li>
+        <li><a href="https://foundation.app/nocellcoverage">⋯ Foundation.app ↗︎</a></li>
       </ul>
     </div>
   </div>
@@ -174,7 +174,7 @@ body.open .stage{margin-left:calc(var(--col-info) + var(--col-panel) + 1px)}
       <div class="press"><span class="yr">2024</span><p>JPEG Fiction @ The Oculus, WTC NYC / BitBasel Miami Art Week / Radian Gallery AI Art Exhibit / NFT NYC / Mint Fund Artist Grant / Digital Nostalgia — ACCA ⋯</p></div>
       <div class="press"><span class="yr">2023</span><p>Between Heaven &amp; Earth — Foundation.app / Cables, Metz — Artpoint / AI Internet Yama Ichi</p></div>
       <div class="press"><span class="yr">2022</span><p>New Arrivals — Foundation.app / Fred Segal LA, Artcade / Musée de Central Virtual Exhibition / Digitization XC — Artpoint / Miami Peace Project ⋯</p></div>
-      <a class="small" href="#cv">Full CV ↗</a>
+      <a class="small" href="#cv">Full CV ↗︎</a>
     </div>
   </div>
   <hr>
@@ -457,7 +457,7 @@ const PROJECTS = {
       { t: "Intention", cls: "lbl" },
       "All in all, “Primary Context” is a reflection on the evolving relationship between art, technology, nature, and society. By leveraging digital tools to explore natural materials, the project invites us to reconsider our perceptions of reality and the potential for technology to reveal new layers of our world.",
       "As we continue to navigate the ever-expanding spaces of new technology and creativity, this project aims to challenge conventional notions of physical expression and invites viewers to reconsider their perceptions of the natural world in the digital age.",
-      { html: "<a href=\"https://foundation.app/mint/eth/0xfAbDF6278822AEE798Bfca79462ADaE7836d3480\">View Collection ↗</a>" }
+      { html: "<a href=\"https://foundation.app/mint/eth/0xfAbDF6278822AEE798Bfca79462ADaE7836d3480\">View Collection ↗︎</a>" }
     ],
     images: [
       { carousel: ["assets/pccar1.webp", "assets/pccar2.webp", "assets/pccar3.webp"], ar: "1/1" },
@@ -490,7 +490,7 @@ const PROJECTS = {
       "Each entry is carefully crafted using real natural specimens, including plants and insects, and provides detailed information about the specimen's origin, family, and history, as well as minting details, marketplace links, and the current collector.",
       "The process begins with sourcing the specimens, with flowers handpicked or obtained from local nurseries, while insects are sourced from different insect houses across the world. Specimens are then mounted and photographed using a rotating dolly, each piece is filmed to bring depth and life to the composition.",
       "The project demonstrates a meaningful application of blockchain technology, and hopes to spark conversations about the environmental impact of technology, the aesthetic and conceptual possibilities of merging technology with the natural world, and how design can help frame our relationship with these emerging intersections.",
-      { html: "<a href=\"https://digitization.wiki/\">View Site ↗</a> &nbsp;/&nbsp; <a href=\"https://foundation.app/collection/digitization\">View Collection ↗</a>" }
+      { html: "<a href=\"https://digitization.wiki/\">View Site ↗︎</a> &nbsp;/&nbsp; <a href=\"https://foundation.app/collection/digitization\">View Collection ↗︎</a>" }
     ],
     images: [
       { carousel: ["assets/dgcar1.webp", "assets/dgcar2.webp", "assets/dgcar3.webp", "assets/dgcar4.webp", "assets/dgcar5.webp", "assets/dgcar6.webp", "assets/dgcar7.webp", "assets/dgcar8.webp", "assets/dgcar9.webp", "assets/dgcar10.webp"], ar: "1/1" },
@@ -672,7 +672,7 @@ render(location.hash.slice(1));
       vx: (Math.random() - 0.5) * 10,
       vy: 5 + Math.random() * 14,
       g: 45 + Math.random() * 55,
-      s: star ? 2.2 + Math.random() * 1.6 : 0.6 + Math.random() * 0.9,
+      s: star ? 2.0 + Math.random() * 1.5 : 0.6 + Math.random() * 0.9,
       star,
       life: 0,
       ttl: 0.7 + Math.random() * 0.9,
@@ -700,14 +700,16 @@ render(location.hash.slice(1));
       const a = (1 - p.life / p.ttl) * 0.8;
       cx.fillStyle = "rgba(" + p.c + "," + a.toFixed(3) + ")";
       if (p.star) {
-        const s = p.s;
+        const s = p.s, k = s * 0.27;
         cx.beginPath();
-        for (let j = 0; j < 16; j++) {
-          const ang = (Math.PI / 8) * j - Math.PI / 2;
-          const r = (j % 2 === 0) ? s : s * 0.38;
-          const px = p.x + r * Math.cos(ang), py = p.y + r * Math.sin(ang);
-          if (j === 0) cx.moveTo(px, py); else cx.lineTo(px, py);
-        }
+        cx.moveTo(p.x, p.y - s);
+        cx.lineTo(p.x + k, p.y - k);
+        cx.lineTo(p.x + s, p.y);
+        cx.lineTo(p.x + k, p.y + k);
+        cx.lineTo(p.x, p.y + s);
+        cx.lineTo(p.x - k, p.y + k);
+        cx.lineTo(p.x - s, p.y);
+        cx.lineTo(p.x - k, p.y - k);
         cx.closePath();
         cx.fill();
       } else {
