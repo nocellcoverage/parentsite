@@ -71,8 +71,8 @@ hr{border:0;border-top:1px solid var(--rule);margin:12px 0}
 .panel{position:fixed;top:var(--topbar);left:var(--col-info);bottom:0;width:var(--col-panel);overflow-y:auto;
   padding:10px 16px 20px;border-right:1px solid var(--rule);display:none;flex-direction:column;gap:12px;background:var(--bg)}
 body.open .panel{display:flex}
-.panel .head{display:flex;justify-content:space-between;align-items:baseline}
-.panel .close{background:none;border:0;color:var(--ink2);font-family:var(--serif);font-size:14px;cursor:pointer;padding:2px 4px}
+.panel .head{display:flex;justify-content:space-between;align-items:center}
+.panel .close{background:none;border:0;color:var(--ink2);font-family:var(--serif);font-size:14px;cursor:pointer;padding:0 4px;line-height:18px}
 .panel .close:hover{color:var(--hi)}
 .panel h2{font-size:17px;font-weight:500}
 .pyear{font-style:italic;margin-top:-8px}
@@ -105,13 +105,13 @@ body.open .stage{margin-left:calc(var(--col-info) + var(--col-panel) + 1px)}
 .paras a:hover{color:var(--hi)}
 .paras .lbl{font-style:italic;color:var(--ink2)}
 .cv{max-width:760px;display:flex;flex-direction:column;gap:12px}
-.cvhead{display:flex;justify-content:space-between;align-items:baseline}
+.cvhead{display:flex;justify-content:space-between;align-items:center}
 .cvrow{display:flex;gap:14px}
 .cvrow .yr{flex:0 0 60px;font-style:italic;font-size:12.5px}
 .cvrow p{flex:1;min-width:0;font-size:12.5px;line-height:1.5}
 .cv a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--rule)}
 .cv a:hover{color:var(--hi)}
-.cv .close{background:none;border:0;color:var(--ink2);font-family:var(--serif);font-size:14px;cursor:pointer;padding:2px 4px}
+.cv .close{background:none;border:0;color:var(--ink2);font-family:var(--serif);font-size:14px;cursor:pointer;padding:0 4px;line-height:18px}
 .cv .close:hover{color:var(--hi)}
 .cvflip img{width:420px;max-width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--imgbg);display:block}
 .stage figcaption{font-size:11px;color:var(--ink2);letter-spacing:.04em}
