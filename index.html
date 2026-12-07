@@ -197,6 +197,7 @@ body.open .stage{margin-left:calc(var(--col-info) + var(--col-panel) + 1px)}
   <span class="pyear" id="p-year"></span>
   <span class="glyphs">·✼·❖·✼·</span>
   <ul class="cats" id="p-cats"></ul>
+  <p class="lede" id="p-lede" style="display:none"></p>
   <hr>
   <div class="paras" id="p-paras"></div>
 </aside>
@@ -556,15 +557,22 @@ function render(id) {
   const cats = document.getElementById("p-cats");
   cats.innerHTML = "";
   if (!p.lede) for (const c of p.cats) { const li = document.createElement("li"); li.textContent = c; cats.appendChild(li); }
+  const ledeEl = document.getElementById("p-lede");
+  ledeEl.textContent = "";
+  ledeEl.style.display = "none";
   const paras = document.getElementById("p-paras");
   paras.innerHTML = "";
-  let firstPara = true;
+  let ledeDone = !p.lede;
   for (const t of p.paras) {
+    if (!ledeDone && typeof t === "string") {
+      ledeEl.textContent = t;
+      ledeEl.style.display = "";
+      ledeDone = true;
+      continue;
+    }
     const el = document.createElement("p");
     if (typeof t === "string") el.textContent = t;
     else { if (t.html) el.innerHTML = t.html; else el.textContent = t.t; if (t.cls) el.className = t.cls; }
-    if (p.lede && firstPara && typeof t === "string") el.className = "lede";
-    firstPara = false;
     paras.appendChild(el);
   }
   if (p.credit) { const el = document.createElement("p"); el.className = "credit"; el.textContent = p.credit; paras.appendChild(el); }
