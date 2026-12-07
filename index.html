@@ -723,14 +723,17 @@ render(location.hash.slice(1));
       const a = (1 - p.life / p.ttl) * 0.8;
       cx.fillStyle = "rgba(" + p.c + "," + a.toFixed(3) + ")";
       if (p.star) {
-        const r = p.s * 0.62;
+        const s = p.s, k = s * 0.27;
         cx.beginPath();
-        for (let j = 0; j < 3; j++) {
-          const a = -Math.PI / 2 + j * 2.0944;
-          const ox = p.x + Math.cos(a) * r, oy = p.y + Math.sin(a) * r;
-          cx.moveTo(ox + r, oy);
-          cx.arc(ox, oy, r, 0, 6.2832);
-        }
+        cx.moveTo(p.x, p.y - s);
+        cx.lineTo(p.x + k, p.y - k);
+        cx.lineTo(p.x + s, p.y);
+        cx.lineTo(p.x + k, p.y + k);
+        cx.lineTo(p.x, p.y + s);
+        cx.lineTo(p.x - k, p.y + k);
+        cx.lineTo(p.x - s, p.y);
+        cx.lineTo(p.x - k, p.y - k);
+        cx.closePath();
         cx.fill();
       } else {
         cx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
