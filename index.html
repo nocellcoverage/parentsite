@@ -53,6 +53,7 @@ hr{border:0;border-top:1px solid var(--rule);margin:12px 0}
 .row .rc{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .links{display:flex;flex-direction:column;gap:3px;font-size:12.5px}
 .credit{font-style:italic;color:var(--ink2);font-size:12.5px;line-height:1.35}
+.lede{font-style:italic;color:var(--ink2)}
 .index{list-style:none;display:flex;flex-direction:column;gap:0;font-size:12.5px}
 .index a,.index span{display:inline-block;line-height:19px}
 .index .soon{color:var(--ink)}
@@ -221,6 +222,7 @@ const PROJECTS = {
   signature: {
     title: "Signature",
     year: "2026",
+    lede: true,
     cats: ["Interactive Installation", "Game Boy", "Shared Save File"],
     paras: [
       "Signature turns the Game Boy save file into a shared record, allowing each visitor’s input to persist, accumulate, and quietly shape a world that continues after they leave.",
@@ -553,13 +555,16 @@ function render(id) {
   document.getElementById("p-year").textContent = p.year || "";
   const cats = document.getElementById("p-cats");
   cats.innerHTML = "";
-  for (const c of p.cats) { const li = document.createElement("li"); li.textContent = c; cats.appendChild(li); }
+  if (!p.lede) for (const c of p.cats) { const li = document.createElement("li"); li.textContent = c; cats.appendChild(li); }
   const paras = document.getElementById("p-paras");
   paras.innerHTML = "";
+  let firstPara = true;
   for (const t of p.paras) {
     const el = document.createElement("p");
     if (typeof t === "string") el.textContent = t;
     else { if (t.html) el.innerHTML = t.html; else el.textContent = t.t; if (t.cls) el.className = t.cls; }
+    if (p.lede && firstPara && typeof t === "string") el.className = "lede";
+    firstPara = false;
     paras.appendChild(el);
   }
   if (p.credit) { const el = document.createElement("p"); el.className = "credit"; el.textContent = p.credit; paras.appendChild(el); }
