@@ -124,8 +124,8 @@ body.open .stage{margin-left:calc(var(--col-info) + var(--col-panel) + 1px)}
   body.open .stage{margin-left:0}
   body.open .info{display:none}
   body.open .panel{padding-top:calc(var(--topbar) + 10px)}
-  body.cv .info{display:none}
-  body.cv .stage{padding-top:calc(var(--topbar) + 10px)}
+  body.cv-open .info{display:none}
+  body.cv-open .stage{padding-top:calc(var(--topbar) + 10px)}
 }
 </style>
 </head>
@@ -522,10 +522,10 @@ let cvTimer = null;
 
 function render(id) {
   if (cvTimer) { clearTimeout(cvTimer); cvTimer = null; }
-  document.body.classList.remove("cv");
+  document.body.classList.remove("cv-open");
   for (const el of [...stage.children]) el.remove();
   if (id === "cv") {
-    document.body.classList.add("cv");
+    document.body.classList.add("cv-open");
     document.body.classList.remove("open");
     for (const a of document.querySelectorAll(".index a")) a.classList.remove("active");
     const t = document.getElementById("cv-content");
