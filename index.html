@@ -694,35 +694,17 @@ render(location.hash.slice(1));
     document.head.appendChild(st);
   }
   document.addEventListener("mouseleave", () => { inside = false; });
+  const bfImg = new Image();
+  bfImg.src = "assets/butterfly.png";
+  const BFSEQ = [0, 1, 2, 3, 2, 1];
   function drawBF(x, y, t, ang) {
-    const wsc = 0.25 + 0.75 * Math.abs(Math.sin(t));
+    if (!bfImg.complete || !bfImg.naturalWidth) return;
+    const fi = BFSEQ[Math.floor(t * 1.6) % 6];
     cx.save();
     cx.translate(x, y);
     cx.rotate(ang);
-    for (let side = -1; side <= 1; side += 2) {
-      cx.save();
-      cx.scale(side * wsc, 1);
-      cx.fillStyle = "#BBBBBB";
-      cx.strokeStyle = "rgba(28,28,28,0.85)";
-      cx.lineWidth = 1;
-      cx.beginPath();
-      cx.ellipse(5.2, -3.0, 5.0, 3.3, -0.45, 0, 6.2832);
-      cx.fill(); cx.stroke();
-      cx.beginPath();
-      cx.ellipse(4.2, 2.6, 3.4, 2.5, 0.5, 0, 6.2832);
-      cx.fill(); cx.stroke();
-      cx.restore();
-    }
-    cx.fillStyle = "#26251F";
-    cx.strokeStyle = "rgba(242,241,238,0.65)";
-    cx.lineWidth = 0.8;
-    cx.beginPath();
-    cx.ellipse(0, 0, 1.2, 4.6, 0, 0, 6.2832);
-    cx.fill(); cx.stroke();
-    cx.beginPath();
-    cx.moveTo(-0.4, -4.2); cx.lineTo(-2.6, -7.4);
-    cx.moveTo(0.4, -4.2); cx.lineTo(2.6, -7.4);
-    cx.stroke();
+    cx.imageSmoothingEnabled = false;
+    cx.drawImage(bfImg, fi * 56, 0, 56, 56, -14, -14, 28, 28);
     cx.restore();
   }
   const spawn = (x, y) => {
