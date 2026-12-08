@@ -812,7 +812,7 @@ render(location.hash.slice(1));
   addEventListener("resize", size);
   const fx = [];
   let raf = 0;
-  const DUR = 420, STEPS = 5, R0 = 21, R1 = 3, N = 11;
+  const DUR = 420, STEPS = 5, R0 = 23, R1 = 3, N = 11;
   const tick = () => {
     cx.clearRect(0, 0, W, H);
     const now = performance.now();
@@ -826,9 +826,10 @@ render(location.hash.slice(1));
       for (let k = 0; k < N; k++) {
         const th = rot + k / N * 2 * Math.PI;
         const dx = fx[i].x + Math.cos(th) * r;
-        const dy = fx[i].y + Math.sin(th) * r * 0.62;
+        const dy = fx[i].y + Math.sin(th) * r * 0.52;
         cx.fillRect(Math.round(dx) - 1, Math.round(dy) - 1, 2, 2);
       }
+      cx.fillRect(Math.round(fx[i].x) - 1, Math.round(fx[i].y) - 1, 2, 2);
     }
     raf = fx.length ? requestAnimationFrame(tick) : 0;
   };
