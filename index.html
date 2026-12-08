@@ -695,7 +695,7 @@ render(location.hash.slice(1));
   }
   document.addEventListener("mouseleave", () => { inside = false; });
   const bfImg = new Image();
-  bfImg.src = "assets/butterfly.png";
+  bfImg.src = "assets/butterfly.png?v=2";
   const BFSEQ = [0, 1, 2, 3, 2, 1];
   function drawBF(x, y, t, ang) {
     if (!bfImg.complete || !bfImg.naturalWidth) return;
