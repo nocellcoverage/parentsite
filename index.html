@@ -687,26 +687,24 @@ render(location.hash.slice(1));
   const ps = [];
   let lx = null, ly = null, acc = 0, raf = 0, last = 0;
   const spawn = (x, y) => {
-    if (ps.length > 70) return;
-    const star = Math.random() < 0.25;
+    if (ps.length > 80) return;
     ps.push({
-      x: x + (Math.random() - 0.5) * 7,
-      y: y + (Math.random() - 0.5) * 5 + 4,
-      vx: (Math.random() - 0.5) * 10,
-      vy: 5 + Math.random() * 14,
-      g: 45 + Math.random() * 55,
-      s: star ? 2.0 + Math.random() * 1.5 : 0.6 + Math.random() * 0.9,
-      star,
+      x: x + (Math.random() - 0.5) * 10,
+      y: y + (Math.random() - 0.5) * 6 + 2,
+      vx: (Math.random() - 0.5) * 8,
+      vy: 40 + Math.random() * 60,
+      g: 260 + Math.random() * 140,
+      s: 4 + Math.random() * 5,
       life: 0,
-      ttl: 0.7 + Math.random() * 0.9,
-      c: Math.random() < 0.3 ? "242,241,238" : "187,187,187"
+      ttl: 0.45 + Math.random() * 0.4,
+      c: Math.random() < 0.25 ? "242,241,238" : "134,132,129"
     });
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
   };
   addEventListener("mousemove", (e) => {
     if (lx !== null) {
       acc += Math.hypot(e.clientX - lx, e.clientY - ly);
-      while (acc > 26) { acc -= 26; spawn(e.clientX, e.clientY); }
+      while (acc > 18) { acc -= 18; spawn(e.clientX, e.clientY); }
     }
     lx = e.clientX; ly = e.clientY;
   }, { passive: true });
@@ -720,24 +718,14 @@ render(location.hash.slice(1));
       p.vy += p.g * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      const a = (1 - p.life / p.ttl) * 0.8;
-      cx.fillStyle = "rgba(" + p.c + "," + a.toFixed(3) + ")";
-      if (p.star) {
-        const s = p.s, k = s * 0.27;
-        cx.beginPath();
-        cx.moveTo(p.x, p.y - s);
-        cx.lineTo(p.x + k, p.y - k);
-        cx.lineTo(p.x + s, p.y);
-        cx.lineTo(p.x + k, p.y + k);
-        cx.lineTo(p.x, p.y + s);
-        cx.lineTo(p.x - k, p.y + k);
-        cx.lineTo(p.x - s, p.y);
-        cx.lineTo(p.x - k, p.y - k);
-        cx.closePath();
-        cx.fill();
-      } else {
-        cx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
-      }
+      const a = (1 - p.life / p.ttl) * 0.7;
+      const sp = Math.hypot(p.vx, p.vy) || 1;
+      cx.strokeStyle = "rgba(" + p.c + "," + a.toFixed(3) + ")";
+      cx.lineWidth = 1;
+      cx.beginPath();
+      cx.moveTo(p.x - (p.vx / sp) * p.s, p.y - (p.vy / sp) * p.s);
+      cx.lineTo(p.x, p.y);
+      cx.stroke();
     }
     if (ps.length) { raf = requestAnimationFrame(tick); }
     else { cx.clearRect(0, 0, W, H); raf = 0; }
