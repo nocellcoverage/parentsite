@@ -686,6 +686,45 @@ render(location.hash.slice(1));
   addEventListener("resize", size);
   const ps = [];
   let lx = null, ly = null, acc = 0, raf = 0, last = 0;
+  let mx = -100, my = -100, bx = -100, by = -100, pvx = 0, flap = 0, seen = false, inside = false;
+  function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function hideCursor() {
+    const st = document.createElement("style");
+    st.textContent = "*{cursor:none !important}";
+    document.head.appendChild(st);
+  }
+  document.addEventListener("mouseleave", () => { inside = false; });
+  function drawBF(x, y, t, ang) {
+    const wsc = 0.25 + 0.75 * Math.abs(Math.sin(t));
+    cx.save();
+    cx.translate(x, y);
+    cx.rotate(ang);
+    for (let side = -1; side <= 1; side += 2) {
+      cx.save();
+      cx.scale(side * wsc, 1);
+      cx.fillStyle = "#D4812F";
+      cx.strokeStyle = "rgba(28,28,28,0.85)";
+      cx.lineWidth = 1;
+      cx.beginPath();
+      cx.ellipse(5.2, -3.0, 5.0, 3.3, -0.45, 0, 6.2832);
+      cx.fill(); cx.stroke();
+      cx.beginPath();
+      cx.ellipse(4.2, 2.6, 3.4, 2.5, 0.5, 0, 6.2832);
+      cx.fill(); cx.stroke();
+      cx.restore();
+    }
+    cx.fillStyle = "#26251F";
+    cx.strokeStyle = "rgba(242,241,238,0.65)";
+    cx.lineWidth = 0.8;
+    cx.beginPath();
+    cx.ellipse(0, 0, 1.2, 4.6, 0, 0, 6.2832);
+    cx.fill(); cx.stroke();
+    cx.beginPath();
+    cx.moveTo(-0.4, -4.2); cx.lineTo(-2.6, -7.4);
+    cx.moveTo(0.4, -4.2); cx.lineTo(2.6, -7.4);
+    cx.stroke();
+    cx.restore();
+  }
   const spawn = (x, y) => {
     if (ps.length > 80) return;
     ps.push({
@@ -702,11 +741,15 @@ render(location.hash.slice(1));
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
   };
   addEventListener("mousemove", (e) => {
+    if (!seen) { seen = true; hideCursor(); bx = e.clientX; by = e.clientY; }
+    inside = true;
+    mx = e.clientX; my = e.clientY;
     if (lx !== null) {
       acc += Math.hypot(e.clientX - lx, e.clientY - ly);
       while (acc > 18) { acc -= 18; spawn(e.clientX, e.clientY); }
     }
     lx = e.clientX; ly = e.clientY;
+    kick();
   }, { passive: true });
   function tick(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -727,7 +770,17 @@ render(location.hash.slice(1));
       cx.lineTo(p.x, p.y);
       cx.stroke();
     }
-    if (ps.length) { raf = requestAnimationFrame(tick); }
+    if (inside && seen) {
+      const ddx = mx - bx, ddy = my - by;
+      bx += ddx * Math.min(1, dt * 10);
+      by += ddy * Math.min(1, dt * 10);
+      const dist = Math.hypot(ddx, ddy);
+      pvx += (ddx - pvx) * 0.2;
+      flap += dt * (7 + Math.min(18, dist * 0.35));
+      const bob = dist < 4 ? Math.sin(now * 0.004) * 1.4 : 0;
+      drawBF(bx, by + bob, flap, Math.max(-0.5, Math.min(0.5, pvx * 0.015)));
+    }
+    if (ps.length || (inside && seen)) { raf = requestAnimationFrame(tick); }
     else { cx.clearRect(0, 0, W, H); raf = 0; }
   }
 })();
