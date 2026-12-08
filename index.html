@@ -760,7 +760,7 @@ render(location.hash.slice(1));
       pvx += (ddx - pvx) * 0.2;
       flap += dt * (4 + Math.min(9, dist * 0.22));
       const bob = dist < 4 ? Math.sin(now * 0.004) * 1.4 : 0;
-      drawBF(bx, by + bob, flap, 0.45 + Math.max(-0.1, Math.min(0.1, pvx * 0.008)));
+      drawBF(bx, by + bob, flap, 1.05 + Math.max(-0.1, Math.min(0.1, pvx * 0.008)));
     }
     if (ps.length || (inside && seen)) { raf = requestAnimationFrame(tick); }
     else { cx.clearRect(0, 0, W, H); raf = 0; }
