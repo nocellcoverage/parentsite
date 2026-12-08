@@ -822,7 +822,7 @@ render(location.hash.slice(1));
       const q = Math.floor(p * STEPS) / (STEPS - 1);
       const r = R0 + (R1 - R0) * Math.min(1, q);
       const rot = fx[i].a + p * 1.1;
-      cx.fillStyle = "rgba(242,241,238," + (0.85 * (1 - p * p)).toFixed(3) + ")";
+      cx.fillStyle = "rgba(187,187,187," + (0.9 * (1 - p * p)).toFixed(3) + ")";
       for (let k = 0; k < N; k++) {
         const th = rot + k / N * 2 * Math.PI;
         const dx = fx[i].x + Math.cos(th) * r;
