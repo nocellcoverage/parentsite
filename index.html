@@ -20,12 +20,14 @@
 *{box-sizing:border-box;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:#3C3B3A transparent}
 *::-webkit-scrollbar{width:5px;height:5px}
 *::-webkit-scrollbar-thumb{background:#3C3B3A;border-radius:3px}
+/* custom cursor tabled for now — standard arrow
 html{cursor:url("assets/cursor.png") 12 12,auto}
 html{cursor:-webkit-image-set(url("assets/cursor.png") 1x,url("assets/cursor@2x.png") 2x) 12 12,auto}
 html{cursor:image-set(url("assets/cursor.png") 1x,url("assets/cursor@2x.png") 2x) 12 12,auto}
 a,button{cursor:url("assets/cursor-link.png") 12 12,pointer}
 a,button{cursor:-webkit-image-set(url("assets/cursor-link.png") 1x,url("assets/cursor-link@2x.png") 2x) 12 12,pointer}
 a,button{cursor:image-set(url("assets/cursor-link.png") 1x,url("assets/cursor-link@2x.png") 2x) 12 12,pointer}
+*/
 #dust{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
 *::-webkit-scrollbar-track{background:transparent}
 html,body{background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:13px;line-height:1.4;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
@@ -672,6 +674,8 @@ render(location.hash.slice(1));
 
 // cursor dust — small slivers that fall from the cursor and fade
 (() => {
+  const CURSOR_FX = false; // tabled for now — standard arrow
+  if (!CURSOR_FX) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (!matchMedia("(pointer: fine)").matches) return;
   const cv = document.createElement("canvas");
