@@ -758,7 +758,7 @@ render(location.hash.slice(1));
       by += ddy * Math.min(1, dt * 10);
       const dist = Math.hypot(ddx, ddy);
       pvx += (ddx - pvx) * 0.2;
-      flap += dt * (7 + Math.min(18, dist * 0.35));
+      flap += dt * (4 + Math.min(9, dist * 0.22));
       const bob = dist < 4 ? Math.sin(now * 0.004) * 1.4 : 0;
       drawBF(bx, by + bob, flap, Math.max(-0.5, Math.min(0.5, pvx * 0.015)));
     }
