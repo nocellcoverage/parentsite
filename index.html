@@ -68,6 +68,9 @@ hr{border:0;border-top:1px solid var(--rule);margin:12px 0}
 .foot{display:flex;flex-direction:column;gap:0;margin-top:4px}
 .foot span{line-height:19px}
 .foot img{width:100%;height:auto;image-rendering:pixelated;align-self:flex-start;margin-bottom:4px}
+.foot .footgifs{display:flex;gap:8px;align-items:flex-end;margin-bottom:4px}
+.foot .footgifs img{margin-bottom:0;flex:1;min-width:0}
+.foot .footgifs img.spin{flex:0 0 40px;width:40px;height:40px}
 
 /* project panel */
 .panel{position:fixed;top:var(--topbar);left:var(--col-info);bottom:0;width:var(--col-panel);overflow-y:auto;
@@ -187,7 +190,7 @@ body.open .stage{margin-left:calc(var(--col-info) + var(--col-panel) + 1px)}
   </div>
   <hr>
   <div class="foot">
-    <img src="assets/foot-clouds.webp?v=4" alt="">
+    <div class="footgifs"><img src="assets/foot-clouds.webp?v=4" alt=""><img class="spin" src="assets/foot-spiral.webp" alt=""></div>
     <span class="small dim">520 Hampshire St, San Francisco, CA 94110</span>
     <span class="small dim">©2026 — All Rights Reserved</span>
   </div>
