@@ -28,7 +28,13 @@ a,button{cursor:url("assets/cursor-link.png") 12 12,pointer}
 a,button{cursor:-webkit-image-set(url("assets/cursor-link.png") 1x,url("assets/cursor-link@2x.png") 2x) 12 12,pointer}
 a,button{cursor:image-set(url("assets/cursor-link.png") 1x,url("assets/cursor-link@2x.png") 2x) 12 12,pointer}
 */
-#dust{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+html{cursor:url("assets/cursor-ring.png") 7 7,auto}
+html{cursor:-webkit-image-set(url("assets/cursor-ring.png") 1x,url("assets/cursor-ring@2x.png") 2x) 7 7,auto}
+html{cursor:image-set(url("assets/cursor-ring.png") 1x,url("assets/cursor-ring@2x.png") 2x) 7 7,auto}
+a,button{cursor:url("assets/cursor-ring-dot.png") 7 7,pointer}
+a,button{cursor:-webkit-image-set(url("assets/cursor-ring-dot.png") 1x,url("assets/cursor-ring-dot@2x.png") 2x) 7 7,pointer}
+a,button{cursor:image-set(url("assets/cursor-ring-dot.png") 1x,url("assets/cursor-ring-dot@2x.png") 2x) 7 7,pointer}
+#dust,#ring{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
 *::-webkit-scrollbar-track{background:transparent}
 html,body{background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:13px;line-height:1.4;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 a{color:var(--ink);text-decoration:none}
@@ -785,6 +791,51 @@ render(location.hash.slice(1));
     if (ps.length || (inside && seen)) { raf = requestAnimationFrame(tick); }
     else { cx.clearRect(0, 0, W, H); raf = 0; }
   }
+})();
+
+// click rings — summoning target at the click point
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!matchMedia("(pointer: fine)").matches) return;
+  const cv = document.createElement("canvas");
+  cv.id = "ring";
+  document.body.appendChild(cv);
+  const cx = cv.getContext("2d");
+  let W, H, dpr;
+  const size = () => {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  size();
+  addEventListener("resize", size);
+  const fx = [];
+  let raf = 0;
+  const DUR = 420, STEPS = 5, R0 = 21, R1 = 3, N = 11;
+  const tick = () => {
+    cx.clearRect(0, 0, W, H);
+    const now = performance.now();
+    for (let i = fx.length - 1; i >= 0; i--) {
+      const p = (now - fx[i].t0) / DUR;
+      if (p >= 1) { fx.splice(i, 1); continue; }
+      const q = Math.floor(p * STEPS) / (STEPS - 1);
+      const r = R0 + (R1 - R0) * Math.min(1, q);
+      const rot = fx[i].a + p * 1.1;
+      cx.fillStyle = "rgba(242,241,238," + (0.85 * (1 - p * p)).toFixed(3) + ")";
+      for (let k = 0; k < N; k++) {
+        const th = rot + k / N * 2 * Math.PI;
+        const dx = fx[i].x + Math.cos(th) * r;
+        const dy = fx[i].y + Math.sin(th) * r * 0.62;
+        cx.fillRect(Math.round(dx) - 1, Math.round(dy) - 1, 2, 2);
+      }
+    }
+    raf = fx.length ? requestAnimationFrame(tick) : 0;
+  };
+  addEventListener("pointerdown", e => {
+    fx.push({x: e.clientX, y: e.clientY, t0: performance.now(), a: Math.random() * 6.28});
+    if (!raf) raf = requestAnimationFrame(tick);
+  });
 })();
 </script>
 </body>
