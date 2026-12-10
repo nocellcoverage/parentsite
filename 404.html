@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NOCELLCOVERAGE&reg;</title>
+<style>html{background:#1c1c1c}</style>
+<script>
+(() => {
+  var ids = ["signature","tessera","memorywell","corpseware","screendevotion","helicalecho","cloudviewer","seancesoftware","emulation","primarycontext","digitization","cv"];
+  var slug = location.pathname.replace(/\/+$/, "").split("/").pop().toLowerCase().replace(/[^a-z0-9]/g, "");
+  for (var i = 0; i < ids.length; i++) {
+    if (ids[i] === slug) { location.replace("/#" + ids[i]); return; }
+  }
+  location.replace("/");
+})();
+</script>
+</head>
+<body></body>
+</html>
