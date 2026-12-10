@@ -616,16 +616,18 @@ function render(id) {
       track.appendChild(img);
     }
     wrap.appendChild(track);
-    const count = document.createElement("span"); count.className = "car-count";
-    const upd = () => { const i = Math.max(0, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))); count.textContent = (Math.min(i, im.carousel.length - 1) + 1) + " / " + im.carousel.length; };
+    const n = im.carousel.length;
     const prev = document.createElement("button"); prev.className = "car-btn car-prev"; prev.textContent = "‹"; prev.setAttribute("aria-label", "Previous");
     const nxt = document.createElement("button"); nxt.className = "car-btn car-next"; nxt.textContent = "›"; nxt.setAttribute("aria-label", "Next");
-    const go = (d) => { track.scrollTo({ left: track.scrollLeft + d * track.clientWidth, behavior: "smooth" }); };
+    const go = (d) => {
+      const i = Math.max(0, Math.min(n - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
+      const t = i + d;
+      const w = (t + n) % n;
+      track.scrollTo({ left: w * track.clientWidth, behavior: t === w ? "smooth" : "auto" });
+    };
     prev.addEventListener("click", () => go(-1));
     nxt.addEventListener("click", () => go(1));
-    track.addEventListener("scroll", () => requestAnimationFrame(upd));
-    wrap.appendChild(prev); wrap.appendChild(nxt); if (!im.light) wrap.appendChild(count);
-    setTimeout(upd, 60);
+    wrap.appendChild(prev); wrap.appendChild(nxt);
     return wrap;
   }
   function mediaEl(im) {
