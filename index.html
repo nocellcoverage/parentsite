@@ -109,11 +109,10 @@ body.open .stage{margin-left:calc(var(--col-info) + var(--col-panel) + 1px)}
 .car-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .car-track::-webkit-scrollbar{display:none}
 .car-track img{flex:0 0 100%;min-width:0;scroll-snap-align:start;object-fit:cover;background:var(--imgbg)}
-.car-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(28,28,28,.55);border:0;color:var(--ink);font-family:var(--serif);font-size:20px;line-height:1;cursor:pointer;padding:8px 12px;z-index:2}
+.car-btn{position:absolute;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1;cursor:pointer;padding:10px;z-index:2}
 .car-btn:hover{color:var(--hi)}
 .car-prev{left:8px}
 .car-next{right:8px}
-.car-count{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--ink2);background:rgba(28,28,28,.55);padding:1px 6px}
 .car-light .car-btn{background:none;color:#1C1C1C}
 .car-light .car-btn:hover{color:#000}
 .imgrow{display:flex;gap:20px}
@@ -617,8 +616,8 @@ function render(id) {
     }
     wrap.appendChild(track);
     const n = im.carousel.length;
-    const prev = document.createElement("button"); prev.className = "car-btn car-prev"; prev.textContent = "‹"; prev.setAttribute("aria-label", "Previous");
-    const nxt = document.createElement("button"); nxt.className = "car-btn car-next"; nxt.textContent = "›"; nxt.setAttribute("aria-label", "Next");
+    const prev = document.createElement("button"); prev.className = "car-btn car-prev"; prev.textContent = "←︎"; prev.setAttribute("aria-label", "Previous");
+    const nxt = document.createElement("button"); nxt.className = "car-btn car-next"; nxt.textContent = "→︎"; nxt.setAttribute("aria-label", "Next");
     const go = (d) => {
       const i = Math.max(0, Math.min(n - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
       const t = i + d;
